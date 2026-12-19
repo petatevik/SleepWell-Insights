@@ -1,36 +1,51 @@
-# SleepWell-Insights
+# SleepWell Insights
 
-Based on the dataset, several important conclusions can be drawn regarding sleep
-disorders, sleep quality, and associated health factors. The two primary sleep 
-disorders identified are insomnia and sleep apnea. Individuals suffering from 
-insomnia tend to have shorter sleep durations compared to those with sleep 
-apnea, with both mean and median sleep durations being lower for insomnia 
-sufferers. Additionally, the data shows that individuals without sleep disorders
-generally have longer sleep durations and better sleep quality. Among those 
-with sleep disorders, individuals with insomnia have a slightly better sleep 
-quality than those with sleep apnea, although still lower than those without 
-any sleep disorders.
+An exploratory data analysis project investigating the relationships between sleep duration, sleep quality, reported sleep disorders, and lifestyle factors using R.
 
-Gender differences also play a role in sleep patterns. Females generally 
-experience longer and better quality sleep compared to males, potentially due 
-to biological or lifestyle factors. Moreover, males tend to have higher blood 
-pressure at elevated heart rates compared to females. When considering weight 
-distribution, women have higher rates of overweight, while men are more likely
-to fall within the normal BMI range. Increased physical activity is associated 
-with lower stress levels and fewer sleep disorders for both genders.
+## Dataset and research questions
 
-Occupational differences provide further insights. Engineers report the highest 
-median sleep duration, while sales representatives have the lowest. Nurses 
-exhibit the widest range of sleep duration and the highest rates of physical 
-activity, although their sleep patterns are highly variable. Accountants, 
-lawyers, and engineers report the highest sleep quality, whereas sales 
-representatives have the lowest. Stress levels are highest among nurses and 
-doctors, with engineers experiencing the lowest stress. Variations in BMI by 
-occupation indicate that nurses, managers, salespersons, scientists, and 
-teachers are predominantly overweight, while accountants, doctors, engineers, 
-and lawyers generally maintain a normal BMI.
+The bundled dataset contains 374 observations, with 13 variables including age, occupation, sleep duration and quality, physical activity, stress, BMI category, blood pressure, heart rate, daily steps and sleep-disorder category.
 
-Overall, higher physical activity levels are linked to fewer sleep disorders, 
-and individuals aged 30-40 are less likely to have sleep disorders compared to 
-other age groups. These findings highlight the complex interplay between 
-occupation, physical activity, gender, and sleep health.
+- How do sleep duration and quality differ by reported sleep-disorder category?
+- How do activity, stress and BMI distributions vary across groups?
+- How do patterns differ by age, gender and occupation?
+
+## Methodology
+
+1. Check missing values and standardize BMI category labels.
+2. Group observations by sleep-disorder category and demographic variables.
+3. Compare distributions using histograms, box plots, violin plots and bar charts.
+4. Explore relationships using scatter plots and descriptive statistics.
+
+## Selected results
+
+The following summary was calculated from the CSV in the original project archive.
+
+| Recorded sleep-disorder category | Observations | Mean sleep duration (hours) | Median sleep duration (hours) | Mean quality score | Median quality score |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| None | 219 | 7.36 | 7.40 | 7.63 | 8 |
+| Sleep apnea | 78 | 7.03 | 6.80 | 7.21 | 6 |
+| Insomnia | 77 | 6.59 | 6.50 | 6.53 | 7 |
+
+The no-disorder group has the longest mean sleep duration and highest mean quality score. The order of the two disorder groups depends on whether mean or median quality is compared.
+
+## Reproduce the analysis
+
+The analysis is available directly as [analysis.Rmd](analysis.Rmd). It reads the CSV from the existing archive using a relative path, so no personal computer directory is required.
+
+Install the R dependencies:
+
+```r
+install.packages(c("rmarkdown", "ggplot2", "dplyr", "corrplot", "ggbeeswarm"))
+```
+
+Open the repository in RStudio, open `analysis.Rmd`, and knit to HTML (or run the cells). For PDF output, a LaTeX installation is also required.
+
+## Repository contents
+
+- [analysis.Rmd](analysis.Rmd) — R Markdown analysis and visualization code.
+- [Original project archive](Sleep%2C%20Health%20and%20Lifestyle.zip) — original analysis and dataset, retained for reference.
+
+## Limitations
+
+This is a descriptive analysis of the supplied dataset, not a clinical study or a diagnostic tool. The dataset's sampling method and provenance are not documented in the original repository; the summaries should not be generalized to a population. Associations cannot establish causal relationships, and counts must not be interpreted as prevalence or incidence without appropriate group denominators.
