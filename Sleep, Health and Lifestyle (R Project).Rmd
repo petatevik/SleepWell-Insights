@@ -1,0 +1,448 @@
+---
+title: "R Project"
+output:
+  pdf_document: default
+  html_document: default
+  word_document: default
+date: "2024-05-21"
+---
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(corrplot)
+library(ggbeeswarm)
+```
+
+Reading the dataset:
+
+```{r}
+sleep <- read.csv("\\Users\\ASUS\\Documents\\Data Science\\Sleep, Health and Lifestyle\\Sleep, Health and Lifestyle.csv")
+str(sleep)
+```
+```{r}
+colnames(sleep)
+```
+Checking if any columns have NA values:
+
+```{r}
+colSums(is.na(sleep))
+```
+```{r}
+unique(sleep$BMI.Category)
+
+sleep <- sleep %>%
+  mutate(BMI.Category = ifelse(BMI.Category == "Normal Weight", "Normal", BMI.Category)) # Change the values "Normal Weight" into "Normal", as they represent the same BMI category
+
+unique(sleep$BMI.Category)
+```
+Subsetting the dataset for further analysis:
+
+```{r}
+having_sleep_disorders <- sleep %>%
+  filter(Sleep.Disorder != "None")
+
+without_sleep_disorders <- sleep %>%
+  filter(Sleep.Disorder == "None")
+```
+
+First, let's see what kind of sleep disorders are represented in the dataset:
+Distribution of Sleep Disorders:
+
+```{r}
+#Box plot Distribution of Sleep Disorders
+ggplot(data = having_sleep_disorders, 
+       aes(x = Sleep.Disorder, fill = Sleep.Disorder)) +
+  geom_bar(stat = "count", color = "black") +
+  labs(title = "Distribution of Sleep Disorders", x = "", y = "Count") +
+  theme_minimal() +
+  scale_fill_manual(values = c("Insomnia" = "purple", "Sleep Apnea" = "aquamarine3")) +
+  theme_bw() +
+  theme(axis.text.x = element_blank(),
+        axis.ticks.x = element_blank())
+  
+```
+
+There are 2 main types of sleep disorders experienced in the dataset: 
+Insomnia, a sleep disorder in which you have trouble falling and/or staying 
+asleep and Sleep apnea, a common condition in which your breathing stops and 
+restarts many times while you sleep.
+
+
+Sleep Duration by Sleep Disorder:
+
+```{r}
+#Boxplot of Sleep Duration by Sleep Disorder
+ggplot(data = having_sleep_disorders, aes(x = Sleep.Disorder, y = Sleep.Duration, fill = Sleep.Disorder)) +
+  geom_boxplot(color = "black") +
+  labs(title = "Sleep Duration by Sleep Disorder", x = "Sleep Disorder", y = "Sleep Duration (hours)") +
+  theme_minimal() +
+  scale_fill_manual(values = c("Insomnia" = "purple", "Sleep Apnea" = "aquamarine3")) +
+  theme_bw() +
+  theme(axis.text.x = element_blank(),
+        axis.ticks.x = element_blank())
+```
+
+From this graph, we observe that individuals with insomnia have shorter sleep
+durations compared to those with sleep apnea. Both the mean and median sleep 
+durations are lower for those suffering from insomnia than for those with sleep 
+apnea.
+
+BMI Distribution for Insomnia vs. Sleep Apnea:
+
+```{r}
+#Bar Graph of BMI Category by Sleep Disorder
+ggplot(data = having_sleep_disorders, aes(x = BMI.Category, fill = Sleep.Disorder)) +
+  geom_bar(position = "dodge", color = "black") +
+  labs(title = "BMI Category by Sleep Disorder", x = "BMI Category", y = "Count") +
+  scale_fill_manual(values = c("Insomnia" = "purple", "Sleep Apnea" = "aquamarine3")) +
+  theme_minimal() +
+  theme_bw()
+```
+
+The bar graph indicates that a significant portion of individuals experiencing 
+both disorders tend to be overweight.
+
+Sleep Duration by Sleep Disorders:
+
+```{r}
+# Faceted Histogram for Sleep Duration by Sleep Disorders
+ggplot(sleep, aes(x = Sleep.Duration, fill = Sleep.Disorder)) +
+  geom_histogram(binwidth = 0.5, color = "black") +
+  facet_wrap(~ Sleep.Disorder) +
+  scale_fill_manual(values = c("Insomnia" = "purple", "None" = "aquamarine3", "Sleep Apnea" = "lightseagreen")) +
+  labs(title = "Sleep Duration by Sleep Disorder",
+       x = "Sleep Duration (hours)",
+       y = "Frequency") +
+  theme_minimal() +
+  theme(legend.position = "none")  # Remove the legend as it's redundant with facets
+```
+
+The graph demonstrates that people without sleep disorders generally have a 
+longer average sleep duration. Additionally, it reveals that among those with 
+sleep disorders, the median sleep duration is greater for individuals with 
+insomnia compared to those with sleep apnea.
+
+Sleep Quality by Sleep Disorders:
+
+```{r}
+#Violin Plot for Sleep Quality by Sleep Disorders
+ggplot(data = sleep, aes(x = Sleep.Disorder, y = Quality.of.Sleep, fill = Sleep.Disorder)) +
+  geom_violin() +
+  scale_fill_manual(values = c("Insomnia" = "purple", "None" = "aquamarine3", "Sleep Apnea" = "lightseagreen")) +
+  labs(title = "Quality of Sleep by Sleep Disorder",
+       x = "Sleep Disorder",
+       y = "Quality of Sleep") +
+  theme_minimal()
+```
+
+This violin plot reveals that individuals without sleep disorders typically 
+enjoy higher sleep quality compared to those with sleep disorders. Furthermore, 
+it indicates that among those with sleep disorders, individuals with insomnia 
+tend to have better sleep quality than those with sleep apnea, though still 
+lower than those without any sleep disorders.
+
+Stress Level by Sleep Disorders:
+
+```{r}
+#Box Plot for Stress Level by Sleep Disorders
+ggplot(sleep, aes(x = Sleep.Disorder, y = Stress.Level, fill = Sleep.Disorder)) +
+  geom_boxplot() +
+  scale_fill_manual(values = c("Insomnia" = "purple", "None" = "aquamarine3", "Sleep Apnea" = "lightseagreen"),
+                    name = "Sleep Disorder") +
+  labs(title = "Stress Level Distribution by Sleep Disorder",
+       x = "Sleep Disorder",
+       y = "Stress Level") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5)) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  theme(axis.title = element_text(face = "bold")) +
+  guides(fill = guide_legend(title.position = "right", title.hjust = 0.5,
+                             override.aes = list(color = c("purple", "aquamarine3", "lightseagreen")),
+                             title = "Sleep Disorder",
+                             label = c("Insomnia", "None", "Sleep Apnea")))
+
+```
+
+The box plot suggests that individuals without any sleep disorder generally 
+exhibit lower stress levels. While the median stress levels for both types of 
+sleep disorders are similar, there's a notable difference in the range of stress
+levels. Specifically, the range for individuals with sleep apnea appears to be 
+wider, indicating a greater variability in stress levels among this group 
+compared to those without a sleep disorder.
+
+Gender Comparisons:
+Sleep Duration by Gender:
+
+```{r}
+# Box plot for Sleep Duration by Gender
+ggplot(data = sleep, aes(x = Gender, y = Sleep.Duration, fill = Gender)) +
+  geom_boxplot() +
+  theme_minimal() +
+  labs(title = "Sleep Duration by Gender", x = "", y = "Sleep Duration (hours)") +
+  scale_fill_brewer(palette = "Pastel1") +
+  theme_bw() +
+  theme(axis.text.x = element_blank(),
+        axis.ticks.x = element_blank())
+```
+
+The data illustrates that females generally have a longer duration of sleep 
+compared to males. This observation hints at the possibility of gender-related 
+distinctions in sleep behaviors, which may stem from various factors such as 
+biological variances or lifestyle choices.
+
+Quality of Sleep by Gender:
+
+```{r}
+#Violin Plot of Quality of Sleep by Gender
+ggplot(data = without_sleep_disorders, aes(x = Gender, y = Quality.of.Sleep, fill = Gender)) +
+  geom_violin(trim = FALSE, alpha = 0.7) +
+  labs(title = "Quality of Sleep by Gender", x = "", y = "Quality of Sleep") +
+  scale_fill_manual(values = c("Male" = "skyblue", "Female" = "pink"), 
+                    name = "Gender") +
+  theme_minimal() +
+  theme(axis.text.x = element_blank(),
+        axis.ticks.x = element_blank(),
+        panel.border = element_rect(color = "black", fill = NA, size = 0.5),
+        legend.position = "right") +  # Move the legend to the right-hand side
+  theme(panel.grid.major = element_line(color = "gray", linetype = "dashed"))
+```
+
+Considering that females tend to have longer sleep duration, along with our 
+data on sleep quality, we conclude that females generally experience better 
+sleep quality compared to males.
+
+Blood Pressure vs. Heart Rate by Gender:
+
+```{r}
+# Scatter Plot for Blood Pressure vs. Heart Rate by Gender
+ggplot(data = sleep, aes(x = Blood.Pressure, y = Heart.Rate, color = Gender, shape = Gender)) +
+  geom_point(size = 3) +
+  theme_minimal() +
+  labs(title = "Blood Pressure vs. Heart Rate by Gender", 
+       x = "Blood Pressure Category", 
+       y = "Heart Rate (bpm)") +
+  scale_color_manual(values = c("Male" = "skyblue", "Female" = "pink")) +
+  scale_shape_manual(values = c("Male" = 17, "Female" = 16)) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    panel.grid.major = element_line(color = "gray", linetype = "dashed"),
+    panel.border = element_rect(color = "black", fill = NA, size = 0.5)
+  ) +
+  guides(color = guide_legend(title = "Gender", override.aes = list(shape = c(16, 17))))
+```
+
+By comparing the blood pressure and heart rate data of males and females, we 
+find that males tend to have higher blood pressure at elevated heart rates 
+compared to females.
+
+Bar Chart for BMI Category by Gender:
+
+```{r}
+#Bar Chart for BMI Category by Gender
+ggplot(data = sleep, aes(x = BMI.Category, fill = Gender)) +
+  geom_bar(position = "dodge", color = "black") +
+  theme_minimal() +
+  labs(title = "BMI Category by Gender", x = "BMI Category", y = "Count") +
+  scale_fill_brewer(palette = "Pastel1") +
+  theme_bw() +
+  theme(axis.ticks.x = element_blank())
+```
+
+From the perspective of weight distribution, women have higher rates of 
+overweight, while men are more likely to fall within the normal BMI range.
+
+Physical Activity Level vs Stress Level by Gender:
+
+```{r}
+#Scatter plot for Physical Activity Level vs Stress Level by Gender
+ggplot(data = sleep, aes(x = Physical.Activity.Level, y = Stress.Level, color = Gender)) +
+  geom_point() +
+  theme_minimal() +
+  labs(title = "Physical Activity Level vs Stress Level by Gender", x = "Physical Activity Level", y = "Stress Level") +
+  scale_color_brewer(palette = "Pastel1") +
+  theme_bw()
+```
+
+Both men and women tend to experience lower stress levels when they engage in 
+higher rates of physical activity.
+
+Occupation-Based Patterns: 
+
+```{r}
+# Box plot for Sleep Duration by Occupation
+ggplot(data = sleep, aes(x = Occupation, y = Sleep.Duration, fill = Occupation)) +
+  geom_boxplot() +
+  labs(title = "Sleep Duration by Occupation", x = "Occupation", y = "Sleep Duration (hours)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  scale_fill_brewer(palette = "Set3") +
+  theme_bw() +
+  theme(axis.text.x = element_blank(),
+        axis.ticks.x = element_blank())
+
+```
+
+Based on the survey data, engineers exhibit the highest median sleep duration, 
+while sales representatives have the lowest. Additionally, nurses experience 
+the widest range of sleep duration among the occupations surveyed. This 
+suggeststhat while engineers typically get more sleep on average, nurses have 
+the most variability in their sleep patterns.
+
+Physical Activity Level by Occupation:
+
+```{r}
+#Violin plot for Physical Activity Level by Occupation
+ggplot(sleep, aes(x = Occupation, y = Physical.Activity.Level, fill = Occupation)) +
+  geom_violin(trim = FALSE) +
+  labs(title = "Physical Activity Level by Occupation", x = "Occupation", y = "Physical Activity Level") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  scale_fill_brewer(palette = "Set3") +
+  theme_bw() +
+  theme(axis.text.x = element_blank(),
+        axis.ticks.x = element_blank())
+```
+
+Regarding physical activity levels, nurses have the highest rates, whereas sales
+representatives exhibit the greatest range. Teachers and accountants also 
+demonstrate high levels of physical activity. This indicates that nurses are the
+most consistently active, while sales representatives experience significant 
+variability in their activity levels. Teachers and accountants, meanwhile, 
+maintain relatively high activity levels.
+
+Quality of Sleep by Occupation:
+
+```{r}
+#Bar plot for Quality of Sleep by Occupation
+unique_occupations <- unique(sleep$Occupation)
+num_occupations <- length(unique_occupations)
+occupation_colors <- hcl.colors(num_occupations, palette = "Dark 2")
+
+ggplot(data = sleep, aes(x = reorder(Occupation, Quality.of.Sleep, FUN = median), y = Quality.of.Sleep, fill = Occupation)) +
+  geom_bar(stat = "summary", fun = "median", color = "black") +
+  scale_fill_manual(values = setNames(occupation_colors, unique_occupations)) + # Assigning custom colors
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(title = "Quality of Sleep by Occupation", 
+       x = "Occupation", 
+       y = "Median Quality of Sleep")
+```
+
+In terms of sleep quality, doctors, managers, software developers, and teachers 
+exhibit average quality. Accountants, lawyers, and engineers report the highest 
+sleep quality, while sales representatives experience the lowest. This suggests 
+that while most occupations maintain an average sleep quality, those in 
+accounting, law, and engineering enjoy better sleep, and sales representatives 
+face the most challenges in this area.
+
+Stress Level by Occupation:
+
+```{r}
+#Dot plot for Stress Level by Occupation
+ggplot(sleep, aes(x = Occupation, y = Stress.Level, fill = Occupation)) +
+  geom_dotplot(binaxis = 'y', stackdir = 'center', dotsize = 0.5) +
+  labs(title = "Stress Level by Occupation", x = "Occupation", y = "Stress Level") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  scale_fill_brewer(palette = "Set3") +
+  theme_bw() +
+  theme(axis.text.x = element_blank(),
+        axis.ticks.x = element_blank())
+```
+
+When it comes to stress levels, nurses and doctors experience the highest stress,
+while engineers report the lowest. Lawyers, managers, and accountants display 
+average stress levels. This indicates that medical professionals are under the 
+most stress, engineers tend to manage stress well, and other professional roles 
+fall somewhere in between.
+
+BMI Category Distribution by Occupation:
+
+```{r}
+#Bar plot for BMI Category Distribution by Occupation
+ggplot(sleep, aes(x = Occupation, fill = BMI.Category)) +
+  geom_bar(position = "fill", color = "black") +
+  labs(title = "BMI Category Distribution by Occupation", x = "Occupation", y = "Proportion") +
+  theme_minimal() +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  scale_fill_brewer(palette = "Set3") 
+```
+
+Regarding BMI categories by occupation, nurses, managers, salespersons, 
+scientists, and teachers predominantly fall into the overweight category. 
+In contrast, accountants, doctors, engineers, and lawyers generally maintain 
+a BMI within the normal range. This suggests a variation in weight status across
+different professions, with certain occupations more prone to overweight.
+
+Now, let's analyse without_sleep_disorders subsetted dataset:
+
+Physical Activity Analysis:
+
+```{r}
+#Bar graph for Physical Activity Level among Individuals without Sleep Disorders
+ggplot(without_sleep_disorders, aes(x = Physical.Activity.Level)) +
+  geom_histogram(fill = "aquamarine2", color = "aquamarine4", bins = 20) +
+  labs(title = "Physical Activity Level among Individuals without Sleep Disorders", x = "Physical Activity Level", y = "Count") +
+  theme_minimal() +
+  theme_bw()
+```
+
+For individuals without sleep disorders, there is a clear trend showing that 
+higher physical activity levels are associated with a lower incidence of sleep
+disorders. This suggests that increased physical activity may contribute to 
+better sleep health and fewer sleep-related issues.
+
+Age Distribution among Individuals without Sleep Disorders:
+
+```{r}
+#Bar graph for Age Distribution among Individuals without Sleep Disorders
+ggplot(without_sleep_disorders, aes(x = Age)) +
+  geom_histogram(fill = "lightblue", color = "blue", bins = 20) +
+  labs(title = "Age Distribution among Individuals without Sleep Disorders", x = "Age", y = "Count") +
+  theme_minimal() +
+  theme(panel.border = element_rect(color = "black", fill = NA, size = 0.5))
+```
+
+People in the age range of 30-40 are predominantly those without any sleep 
+disorders. This indicates that this age group experiences fewer sleep-related 
+issues compared to other age groups.
+
+Conclusion:
+
+Based on the dataset, several important conclusions can be drawn regarding sleep
+disorders, sleep quality, and associated health factors. The two primary sleep 
+disorders identified are insomnia and sleep apnea. Individuals suffering from 
+insomnia tend to have shorter sleep durations compared to those with sleep 
+apnea, with both mean and median sleep durations being lower for insomnia 
+sufferers. Additionally, the data shows that individuals without sleep disorders
+generally have longer sleep durations and better sleep quality. Among those 
+with sleep disorders, individuals with insomnia have a slightly better sleep 
+quality than those with sleep apnea, although still lower than those without 
+any sleep disorders.
+
+Gender differences also play a role in sleep patterns. Females generally 
+experience longer and better quality sleep compared to males, potentially due 
+to biological or lifestyle factors. Moreover, males tend to have higher blood 
+pressure at elevated heart rates compared to females. When considering weight 
+distribution, women have higher rates of overweight, while men are more likely
+to fall within the normal BMI range. Increased physical activity is associated 
+with lower stress levels and fewer sleep disorders for both genders.
+
+Occupational differences provide further insights. Engineers report the highest 
+median sleep duration, while sales representatives have the lowest. Nurses 
+exhibit the widest range of sleep duration and the highest rates of physical 
+activity, although their sleep patterns are highly variable. Accountants, 
+lawyers, and engineers report the highest sleep quality, whereas sales 
+representatives have the lowest. Stress levels are highest among nurses and 
+doctors, with engineers experiencing the lowest stress. Variations in BMI by 
+occupation indicate that nurses, managers, salespersons, scientists, and 
+teachers are predominantly overweight, while accountants, doctors, engineers, 
+and lawyers generally maintain a normal BMI.
+
+Overall, higher physical activity levels are linked to fewer sleep disorders, 
+and individuals aged 30-40 are less likely to have sleep disorders compared to 
+other age groups. These findings highlight the complex interplay between 
+occupation, physical activity, gender, and sleep health.
