@@ -1,3 +1,5 @@
+![SleepWell Insights — Sleep, Health and Lifestyle Data Analysis](docs/project_cover.png)
+
 # SleepWell Insights
 
 An exploratory data analysis project investigating the relationships between sleep duration, sleep quality, reported sleep disorders, and lifestyle factors using R.
